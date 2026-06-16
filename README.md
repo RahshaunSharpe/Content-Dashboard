@@ -117,4 +117,4 @@ Deploy to [Vercel](https://vercel.com) in a few minutes:
 
 ## License
 
-Add your license here (for example, MIT) before sharing publicly.
+Licensed by SDO 2026
