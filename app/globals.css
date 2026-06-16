@@ -1,26 +1,146 @@
 @import "tailwindcss";
 
+/* ============================================================
+   CONTENT TEAM HQ — Design System v2
+   Register: product (UI serves the work)
+   Theme: luminous dark — lifted indigo, not flat black
+   Color: full palette, 5 named agent roles, OKLCH
+   ============================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces — lifted, dimensional (brighter than v1's near-black) */
+  --bg-base:      oklch(0.17 0.035 280);
+  --bg-elevated:  oklch(0.22 0.042 280);
+  --bg-card:      oklch(0.255 0.045 282);
+  --bg-card-hi:   oklch(0.30 0.05 284);
+
+  /* Borders — tinted toward brand hue, never gray */
+  --border:        oklch(0.42 0.05 285 / 0.45);
+  --border-strong: oklch(0.52 0.07 288 / 0.6);
+  --border-hair:   oklch(0.40 0.04 285 / 0.25);
+
+  /* Text — tinted neutrals, never pure white */
+  --text-primary:   oklch(0.97 0.012 285);
+  --text-secondary: oklch(0.78 0.035 286);
+  --text-muted:     oklch(0.62 0.04 287);
+  --text-faint:     oklch(0.50 0.04 288);
+
+  /* Agent color roles — vivid OKLCH */
+  --purple: oklch(0.74 0.18 298);
+  --pink:   oklch(0.73 0.20 352);
+  --blue:   oklch(0.75 0.16 250);
+  --green:  oklch(0.80 0.17 165);
+  --amber:  oklch(0.84 0.16 88);
+  --orange: oklch(0.76 0.17 55);
+
+  /* Hex mirrors for inline JS (agent.color etc.) stay in data layer */
+
+  /* Elevation — layered shadows for real depth */
+  --shadow-sm: 0 1px 2px oklch(0.10 0.03 280 / 0.5);
+  --shadow-md: 0 4px 16px oklch(0.08 0.03 280 / 0.45), 0 1px 3px oklch(0.08 0.03 280 / 0.4);
+  --shadow-lg: 0 16px 48px oklch(0.06 0.03 280 / 0.55), 0 4px 12px oklch(0.06 0.03 280 / 0.4);
+
+  --radius: 16px;
+  --radius-sm: 10px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
 }
+
+/* Ambient luminance — fixed color blooms give the surface depth.
+   This is what reads as "expensive": light has a source. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 50% at 12% 0%,  oklch(0.45 0.18 298 / 0.22), transparent 70%),
+    radial-gradient(50% 45% at 100% 8%, oklch(0.50 0.16 352 / 0.16), transparent 70%),
+    radial-gradient(55% 50% at 88% 100%, oklch(0.45 0.15 250 / 0.16), transparent 70%);
+}
+body > * { position: relative; z-index: 1; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--purple); }
+
+/* ── Glass: purposeful, not default. Lighter frosted surface that
+   sits believably on the luminous base, with a top light edge. ── */
+.glass {
+  background:
+    linear-gradient(180deg, oklch(0.30 0.05 284 / 0.55), oklch(0.24 0.045 282 / 0.65));
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow:
+    var(--shadow-md),
+    inset 0 1px 0 oklch(0.95 0.02 285 / 0.08);
+}
+
+/* Headline emphasis — single solid bright tint + weight, no gradient text */
+.grad-purple-pink { color: oklch(0.88 0.11 312); letter-spacing: -0.02em; }
+.grad-blue-purple { color: oklch(0.86 0.10 272); letter-spacing: -0.02em; }
+
+/* ── Focus / hover glow rings (bloom) ── */
+.border-glow-purple { box-shadow: var(--shadow-md), 0 0 0 1px oklch(0.74 0.18 298 / 0.5), 0 0 28px oklch(0.74 0.18 298 / 0.22); }
+.border-glow-pink   { box-shadow: var(--shadow-md), 0 0 0 1px oklch(0.73 0.20 352 / 0.5), 0 0 28px oklch(0.73 0.20 352 / 0.22); }
+.border-glow-blue   { box-shadow: var(--shadow-md), 0 0 0 1px oklch(0.75 0.16 250 / 0.5), 0 0 28px oklch(0.75 0.16 250 / 0.22); }
+.border-glow-green  { box-shadow: var(--shadow-md), 0 0 0 1px oklch(0.80 0.17 165 / 0.5), 0 0 28px oklch(0.80 0.17 165 / 0.22); }
+.border-glow-amber  { box-shadow: var(--shadow-md), 0 0 0 1px oklch(0.84 0.16 88 / 0.5),  0 0 28px oklch(0.84 0.16 88 / 0.22); }
+
+@keyframes pulse-glow { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.pulse { animation: pulse-glow 2.4s cubic-bezier(0.22,1,0.36,1) infinite; }
+
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.float { animation: float 4.5s cubic-bezier(0.45,0,0.55,1) infinite; }
+
+@keyframes slide-in { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+.slide-in { animation: slide-in 0.45s cubic-bezier(0.22,1,0.36,1); }
+
+.status-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.status-active  { background:var(--green); box-shadow:0 0 10px oklch(0.80 0.17 165 / 0.9); }
+.status-idle    { background:var(--text-faint); }
+.status-working { background:var(--amber); box-shadow:0 0 10px oklch(0.84 0.16 88 / 0.9); }
+
+/* ── Chips — tinted glass pills ── */
+.chip { display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; font-size:11px; font-weight:600; letter-spacing:0.01em; }
+.chip-purple { background:oklch(0.74 0.18 298 / 0.16); color:var(--purple); border:1px solid oklch(0.74 0.18 298 / 0.3); }
+.chip-pink   { background:oklch(0.73 0.20 352 / 0.16); color:var(--pink);   border:1px solid oklch(0.73 0.20 352 / 0.3); }
+.chip-green  { background:oklch(0.80 0.17 165 / 0.16); color:var(--green);  border:1px solid oklch(0.80 0.17 165 / 0.3); }
+.chip-amber  { background:oklch(0.84 0.16 88 / 0.16);  color:var(--amber);  border:1px solid oklch(0.84 0.16 88 / 0.3); }
+.chip-blue   { background:oklch(0.75 0.16 250 / 0.16); color:var(--blue);   border:1px solid oklch(0.75 0.16 250 / 0.3); }
+
+/* ── Buttons — gradient fill (allowed), real depth + glow ── */
+.btn-primary {
+  background: linear-gradient(135deg, oklch(0.62 0.22 298), oklch(0.60 0.24 350));
+  color: oklch(0.99 0.01 300); border: none; border-radius: var(--radius-sm);
+  padding: 10px 18px; font-size: 12px; font-weight: 650;
+  cursor: pointer; letter-spacing: 0.02em;
+  box-shadow: 0 2px 10px oklch(0.55 0.22 320 / 0.4), inset 0 1px 0 oklch(1 0 0 / 0.18);
+  transition: transform 0.25s cubic-bezier(0.22,1,0.36,1), box-shadow 0.25s, filter 0.25s;
+}
+.btn-primary:hover { transform:translateY(-2px); filter:brightness(1.08); box-shadow: 0 6px 22px oklch(0.55 0.22 320 / 0.5), inset 0 1px 0 oklch(1 0 0 / 0.2); }
+.btn-primary:active { transform:translateY(0); }
+
+.btn-ghost {
+  background: oklch(0.30 0.05 284 / 0.4); color: var(--text-secondary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 18px; font-size: 12px; font-weight: 550; cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.25s cubic-bezier(0.22,1,0.36,1);
+}
+.btn-ghost:hover { border-color:var(--border-strong); color:var(--text-primary); background: oklch(0.34 0.055 284 / 0.5); transform:translateY(-1px); }
