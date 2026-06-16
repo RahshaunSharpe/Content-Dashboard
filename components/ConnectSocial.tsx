@@ -11,21 +11,20 @@ interface Platform {
   connected: boolean;
 }
 
+// Live platforms (Ayrshare posting + Phyllo analytics both support these)
+const PLATFORMS: { id: string; name: string; icon: string; color: string }[] = [
+  { id: 'instagram', name: 'Instagram', icon: '📸', color: '#e1306c' },
+  { id: 'tiktok', name: 'TikTok', icon: '🎵', color: '#ff3b5c' },
+];
+const COMING_SOON: { id: string; name: string; icon: string }[] = [
+  { id: 'youtube', name: 'YouTube', icon: '▶️' },
+];
+
 export default function ConnectSocial() {
   const ig = useInstagram();
   const [showIGModal, setShowIGModal] = useState(false);
-  const [others, setOthers] = useState<Platform[]>([
-    { id: 'tiktok', name: 'TikTok', color: '#ff0050', icon: '🎵', connected: false },
-    { id: 'twitter', name: 'Twitter / X', color: '#1da1f2', icon: '🐦', connected: false },
-    { id: 'youtube', name: 'YouTube', color: '#ff0000', icon: '▶️', connected: false },
-    { id: 'linkedin', name: 'LinkedIn', color: '#0077b5', icon: '💼', connected: false },
-  ]);
-
-  const toggleOther = (id: string) => {
-    setOthers((prev) => prev.map((p) => (p.id === id ? { ...p, connected: !p.connected } : p)));
-  };
-
-  const connectedCount = (ig.connected ? 1 : 0) + others.filter((p) => p.connected).length;
+  const isPlatformConnected = (id: string) =>
+    (id === 'instagram' && ig.connected) || ig.activePlatforms.includes(id);
 
   const chip = (key: string, icon: string, name: string, color: string, isConnected: boolean, onClick: () => void, sub?: string) => (
     <button
@@ -54,16 +53,29 @@ export default function ConnectSocial() {
         <div style={{ fontSize: 11, color: 'var(--text-muted)', letterSpacing: '0.1em', textTransform: 'uppercase', flexShrink: 0, fontWeight: 600 }}>
           Connected Accounts
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: 1 }}>
-          {chip(
-            'instagram', '📸', 'Instagram', '#e1306c',
-            ig.connected, () => setShowIGModal(true),
-            ig.connected && ig.profile ? `@${ig.profile.username}` : 'Instagram'
-          )}
-          {others.map((p) => chip(p.id, p.icon, p.name, p.color, p.connected, () => toggleOther(p.id)))}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', flex: 1, alignItems: 'center' }}>
+          {PLATFORMS.map((p) => {
+            const isConn = isPlatformConnected(p.id);
+            const sub = p.id === 'instagram' && ig.connected && ig.profile ? `@${ig.profile.username}` : p.name;
+            return chip(p.id, p.icon, p.name, p.color, isConn, () => setShowIGModal(true), sub);
+          })}
+          {COMING_SOON.map((p) => (
+            <span
+              key={p.id}
+              title="Coming soon"
+              style={{
+                display: 'flex', alignItems: 'center', gap: 6, padding: '7px 12px', borderRadius: 999,
+                border: '1px dashed var(--border)', color: 'var(--text-faint)', fontSize: 11.5,
+                opacity: 0.55, cursor: 'default',
+              }}
+            >
+              <span style={{ filter: 'grayscale(1)' }}>{p.icon}</span>{p.name}
+              <span style={{ fontSize: 9, letterSpacing: '0.06em' }}>SOON</span>
+            </span>
+          ))}
         </div>
         <div style={{ fontSize: 11, color: 'var(--text-secondary)', flexShrink: 0 }}>
-          {connectedCount}/{others.length + 1} connected
+          {(() => { const n = PLATFORMS.filter((p) => isPlatformConnected(p.id)).length; return n > 0 ? `${n} connected` : 'Connect an account'; })()}
         </div>
       </div>
 

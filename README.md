@@ -88,6 +88,27 @@ This project uses **Ayrshare** so you can connect Instagram without going throug
 
 ---
 
+## Analytics & plan limits
+
+The Analytics tab adapts to what your connection can provide. There are three states, and the app handles all of them without errors:
+
+| State | When | What you see |
+| --- | --- | --- |
+| **Demo** | Not connected | Sample charts, labeled "30-day demo" |
+| **Locked** | Connected on Ayrshare's free plan | Sample charts + an "🔒 Live analytics are locked" banner with an upgrade link. Connection and publishing still work. |
+| **Live** | Connected with analytics access (Ayrshare paid plan, or your own Meta app) | Your real follower and reach numbers, labeled "● Live" |
+
+**Why analytics are locked on free:** Ayrshare gates its analytics endpoint behind a paid plan (`code 169`). You have two ways to unlock real numbers:
+
+1. **Upgrade Ayrshare** to a paid plan (fastest, but a recurring cost).
+2. **Use your own Meta app** via Instagram's Graph API (free, but requires Meta App Review and a Meta account in good standing).
+
+The code is already wired for live data: the moment analytics become available from either source, the dashboard switches from sample to real numbers automatically. No code changes needed.
+
+> **Current scope:** Instagram only. TikTok and YouTube are shown as "coming soon" and are not wired up yet.
+
+---
+
 ## Deployment
 
 Deploy to [Vercel](https://vercel.com) in a few minutes:

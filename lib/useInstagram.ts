@@ -30,8 +30,11 @@ interface IGState {
   error: string | null;
   followers: number | null;
   analyticsNote: string | null;
+  analyticsAvailable: boolean;
+  activePlatforms: string[];
   connect: (token: string) => Promise<boolean>;
   loadViaAyrshare: () => Promise<boolean>;
+  loadViaPhyllo: () => Promise<boolean>;
   refresh: () => Promise<void>;
   disconnect: () => void;
 }
@@ -47,6 +50,8 @@ export const useInstagram = create<IGState>()(
       error: null,
       followers: null,
       analyticsNote: null,
+      analyticsAvailable: false,
+      activePlatforms: [],
 
       loadViaAyrshare: async () => {
         set({ loading: true, error: null });
@@ -59,6 +64,8 @@ export const useInstagram = create<IGState>()(
               profile: data.profile,
               followers: data.analytics?.followers ?? null,
               analyticsNote: data.analyticsNote ?? null,
+              analyticsAvailable: !!data.analyticsAvailable,
+              activePlatforms: data.activeSocialAccounts || [],
               media: data.media || [],
               loading: false,
               error: null,
@@ -93,6 +100,33 @@ export const useInstagram = create<IGState>()(
           return true;
         } catch {
           set({ loading: false, error: 'Network error reaching Instagram. Try again.' });
+          return false;
+        }
+      },
+
+      loadViaPhyllo: async () => {
+        set({ loading: true, error: null });
+        try {
+          const res = await fetch('/api/phyllo');
+          const data = await res.json();
+          if (data.connected) {
+            set((prev) => ({
+              connected: true,
+              // keep Ayrshare profile if present, else use Phyllo's
+              profile: prev.profile ?? data.profile,
+              followers: data.analytics?.followers ?? prev.followers ?? null,
+              analyticsAvailable: !!data.analyticsAvailable,
+              analyticsNote: data.analyticsAvailable ? null : prev.analyticsNote,
+              activePlatforms: Array.from(new Set([...(prev.activePlatforms || []), ...((data.platforms as string[]) || [])])),
+              loading: false,
+              error: null,
+            }));
+            return true;
+          }
+          set({ loading: false, error: data.error || 'No Instagram linked in Phyllo yet.' });
+          return false;
+        } catch {
+          set({ loading: false, error: 'Could not reach the server.' });
           return false;
         }
       },

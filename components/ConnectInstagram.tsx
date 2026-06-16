@@ -1,18 +1,30 @@
 'use client';
 import { useState } from 'react';
 import { useInstagram } from '@/lib/useInstagram';
+import { openPhylloConnect } from '@/lib/phylloConnect';
 
 interface Props {
   onClose: () => void;
 }
 
 export default function ConnectInstagram({ onClose }: Props) {
-  const { loadViaAyrshare, loading, error, connected, profile, followers, analyticsNote, disconnect } = useInstagram();
+  const { loadViaAyrshare, loadViaPhyllo, loading, error, connected, profile, followers, analyticsNote, analyticsAvailable, disconnect } = useInstagram();
   const [justConnected, setJustConnected] = useState(false);
+  const [phylloBusy, setPhylloBusy] = useState(false);
+  const [phylloError, setPhylloError] = useState<string | null>(null);
 
   const handleConnect = async () => {
     const ok = await loadViaAyrshare();
     if (ok) setJustConnected(true);
+  };
+
+  const handlePhyllo = () => {
+    setPhylloError(null);
+    setPhylloBusy(true);
+    openPhylloConnect(
+      async () => { await loadViaPhyllo(); setPhylloBusy(false); },
+      (msg) => { setPhylloError(msg); setPhylloBusy(false); }
+    );
   };
 
   return (
@@ -65,6 +77,32 @@ export default function ConnectInstagram({ onClose }: Props) {
             </div>
           </>
         )}
+
+        {/* ── Live analytics via Phyllo ── */}
+        <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <span style={{ fontSize: 15 }}>📊</span>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)' }}>Live Analytics</span>
+            <span className={`chip ${analyticsAvailable ? 'chip-green' : 'chip-amber'}`} style={{ marginLeft: 'auto' }}>
+              {analyticsAvailable ? '● Connected' : 'Optional'}
+            </span>
+          </div>
+          {analyticsAvailable ? (
+            <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              ✅ Real follower &amp; reach numbers are flowing into your dashboard.
+            </div>
+          ) : (
+            <>
+              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.5, marginBottom: 12 }}>
+                Ayrshare handles posting. Connect <strong style={{ color: 'var(--text-primary)' }}>Phyllo</strong> to pull your real Instagram numbers (free dev tier).
+              </div>
+              {phylloError && <div style={{ fontSize: 12, color: 'var(--pink)', marginBottom: 10 }}>⚠ {phylloError}</div>}
+              <button onClick={handlePhyllo} disabled={phylloBusy} className="btn-ghost" style={{ width: '100%', opacity: phylloBusy ? 0.5 : 1 }}>
+                {phylloBusy ? 'Opening Phyllo…' : '📊 Connect live analytics (Phyllo)'}
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -40,7 +40,9 @@ function CardTitle({ icon, title, right }: { icon: string; title: string; right?
 export default function StatsPanel() {
   const ig = useInstagram();
   const s = INSTAGRAM_STATS;
-  const live = ig.connected;
+  // Three states: real analytics (paid+connected) / locked (connected, free) / demo (not connected)
+  const analyticsLive = ig.connected && ig.analyticsAvailable && ig.followers != null;
+  const locked = ig.connected && !ig.analyticsAvailable;
   const liveFollowers = ig.followers ?? null;
   const sorted = [...COMPETITORS].sort((a, b) => b.score - a.score);
   const maxScore = Math.max(...COMPETITORS.map((c) => c.score));
@@ -59,16 +61,43 @@ export default function StatsPanel() {
         alignItems: 'stretch',
       }}
     >
+      {/* ── Upgrade lock banner (connected on free plan) ── */}
+      {locked && (
+        <div
+          style={{
+            gridColumn: 'span 12',
+            display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap',
+            background: 'oklch(0.84 0.16 88 / 0.1)', border: '1px solid oklch(0.84 0.16 88 / 0.3)',
+            borderRadius: 14, padding: '14px 18px',
+          }}
+        >
+          <span style={{ fontSize: 22 }}>🔒</span>
+          <div style={{ flex: 1, minWidth: 240 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--amber)' }}>Live analytics are locked</div>
+            <div style={{ fontSize: 11.5, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              You're connected as <strong style={{ color: 'var(--text-primary)' }}>@{ig.profile?.username}</strong> and can publish. Real follower & reach numbers unlock with an Ayrshare paid plan, or free via your own Meta app. Showing sample data below.
+            </div>
+          </div>
+          <a href="https://www.ayrshare.com/pricing/" target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}>
+            Unlock live analytics →
+          </a>
+        </div>
+      )}
+
       {/* ── HERO: Follower growth ── */}
       <Card span={7} glow="#a78bfa">
         <CardTitle
           icon="📈"
           title="Follower Growth"
-          right={<span className={`chip ${live ? 'chip-green' : 'chip-amber'}`}>{live ? 'Live' : '30-day'}</span>}
+          right={
+            <span className={`chip ${analyticsLive ? 'chip-green' : locked ? 'chip-amber' : 'chip-amber'}`}>
+              {analyticsLive ? '● Live' : locked ? '🔒 Sample' : '30-day demo'}
+            </span>
+          }
         />
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, marginBottom: 4 }}>
           <div style={{ fontSize: 40, fontWeight: 850, color: 'var(--text-primary)', letterSpacing: '-0.03em', lineHeight: 1 }}>
-            {(live && liveFollowers != null ? liveFollowers : s.followers).toLocaleString()}
+            {(analyticsLive ? liveFollowers! : s.followers).toLocaleString()}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
             <span style={{ color: 'var(--green)', fontSize: 14, fontWeight: 700 }}>▲ {s.followersChange.toLocaleString()}</span>
